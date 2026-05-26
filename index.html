@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Setlog</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b0f;
+      --panel: #141820;
+      --panel-2: #1b212c;
+      --line: #2a3140;
+      --text: #f4f7fb;
+      --muted: #9aa6b7;
+      --soft: #c9d2de;
+      --accent: #35d29a;
+      --accent-2: #6bb7ff;
+      --bad: #ff6b6b;
+      --warn: #f7c948;
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: var(--radius);
+      min-height: 44px;
+      padding: 0 12px;
+      color: var(--text);
+      background: var(--panel-2);
+      touch-action: manipulation;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .primary {
+      background: var(--accent);
+      color: #06120e;
+      font-weight: 800;
+    }
+
+    .danger {
+      color: #fff;
+      background: #653036;
+    }
+
+    .ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+    }
+
+    .icon {
+      width: 44px;
+      padding: 0;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      color: var(--text);
+      background: #0f131a;
+      outline: none;
+    }
+
+    select {
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 18px, calc(100% - 12px) 18px;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
+    }
+
+    textarea {
+      min-height: 44px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(107, 183, 255, .13);
+    }
+
+    .app {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 0 10px;
+      background: rgba(9, 11, 15, .95);
+      backdrop-filter: blur(12px);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 10px;
+    }
+
+    h3 {
+      font-size: 15px;
+      color: var(--soft);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .panel {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .set-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .wide { grid-column: 1 / -1; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric {
+      padding: 10px;
+      border-radius: var(--radius);
+      background: #0f131a;
+      border: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .exercise-card, .history-card {
+      display: grid;
+      gap: 9px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .exercise-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .exercise-name {
+      padding: 0;
+      min-height: auto;
+      text-align: left;
+      color: var(--text);
+      background: transparent;
+      font-weight: 800;
+    }
+
+    .set-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .set-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: start;
+      padding: 9px;
+      border-radius: var(--radius);
+      background: #0f131a;
+    }
+
+    .set-main {
+      min-width: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 0 9px;
+      font-size: 12px;
+      color: var(--soft);
+      background: #202733;
+      white-space: nowrap;
+    }
+
+    .trend-up { color: #07120d; background: var(--accent); }
+    .trend-down { color: #19090b; background: #ff9c9c; }
+    .trend-same { color: #091018; background: var(--accent-2); }
+
+    .history-date {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .date-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mini-table {
+      display: grid;
+      gap: 5px;
+    }
+
+    .mini-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 7px 0;
+      border-top: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .chart {
+      width: 100%;
+      height: 110px;
+      display: block;
+      border-radius: var(--radius);
+      background: #0f131a;
+      border: 1px solid var(--line);
+    }
+
+    dialog {
+      width: min(calc(100% - 24px), 700px);
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+      background: var(--panel);
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, .72); }
+
+    .modal {
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .modal-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 2px 0 10px;
+    }
+
+    .tab[aria-selected="true"] {
+      background: var(--accent-2);
+      color: #071018;
+      font-weight: 800;
+    }
+
+    .empty {
+      padding: 22px 12px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (min-width: 680px) {
+      .app { padding: 18px; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .actions { grid-template-columns: 1fr 1fr 1fr; }
+      .workout-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Setlog</h1>
+        <p class="muted">Fast local workout tracking</p>
+      </div>
+      <button id="exportBtn" class="ghost">CSV</button>
+    </header>
+
+    <section class="panel stack" aria-label="Add workout set">
+      <div class="form-grid">
+        <label>
+          <span class="muted">Date</span>
+          <input id="dateInput" type="date">
+        </label>
+        <label>
+          <span class="muted">Day</span>
+          <select id="dayInput">
+            <option value="Strength Day 1">Strength Day 1</option>
+            <option value="Strength Day 2">Strength Day 2</option>
+          </select>
+        </label>
+        <label>
+          <span class="muted">Exercise</span>
+          <select id="exerciseInput"></select>
+        </label>
+        <div class="metric">
+          <span class="muted">Prescription</span>
+          <strong id="prescriptionText">-</strong>
+        </div>
+      </div>
+
+      <div class="set-grid">
+        <label>
+          <span class="muted">Weight</span>
+          <input id="weightInput" type="number" min="0" step="0.5" inputmode="decimal" placeholder="135">
+        </label>
+        <label>
+          <span class="muted">Reps</span>
+          <input id="repsInput" type="number" min="0" step="1" inputmode="numeric" placeholder="8">
+        </label>
+        <label>
+          <span class="muted">RPE</span>
+          <input id="rpeInput" type="number" min="0" max="10" step="0.5" inputmode="decimal" placeholder="8">
+        </label>
+        <label class="wide">
+          <span class="muted">Notes</span>
+          <textarea id="notesInput" placeholder="Optional"></textarea>
+        </label>
+      </div>
+
+      <div id="quickStats" class="summary"></div>
+
+      <div class="actions">
+        <button id="addSetBtn" class="primary">Add Set</button>
+        <button id="newExerciseBtn">Clear Exercise</button>
+        <button id="clearFormBtn" class="ghost">Clear All</button>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button id="todayTab" class="tab" aria-selected="true">Today</button>
+      <button id="historyTab" class="tab" aria-selected="false">History</button>
+    </div>
+
+    <section id="todayView" class="stack" aria-label="Current workout">
+      <h2>Current Workout</h2>
+      <div id="todayList" class="stack"></div>
+    </section>
+
+    <section id="historyView" class="stack hidden" aria-label="Workout history">
+      <h2>Workout History</h2>
+      <div id="historyList" class="stack"></div>
+    </section>
+  </main>
+
+  <dialog id="exerciseDialog">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="dialogTitle">Exercise</h2>
+          <p id="dialogSub" class="muted"></p>
+        </div>
+        <button id="closeDialogBtn" class="icon" aria-label="Close">x</button>
+      </div>
+      <canvas id="exerciseChart" class="chart" width="640" height="220" aria-label="Weight progress chart"></canvas>
+      <div id="exerciseStats" class="summary"></div>
+      <div>
+        <h3>Recent History</h3>
+        <div id="exerciseHistory" class="mini-table"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const STORE_KEY = "setlog.workouts.v1";
+    const PROGRAM = {
+      "Strength Day 1": [
+        { name: "Trap Bar Deadlift", prescription: "3 x 4-6" },
+        { name: "Neutral-Grip DB Bench", prescription: "3 x 8-10" },
+        { name: "Chest-Supported Row", prescription: "3 x 8-12" },
+        { name: "Seated Hamstring Curl", prescription: "2 x 10-15" },
+        { name: "Pallof Press", prescription: "2 x 10/side" },
+        { name: "Farmer Carry", prescription: "3 x 40 yards" }
+      ],
+      "Strength Day 2": [
+        { name: "Safety Bar Box Squat", prescription: "3 x 6-8" },
+        { name: "Romanian Deadlift", prescription: "3 x 8-10" },
+        { name: "Landmine Press", prescription: "3 x 8/side" },
+        { name: "Neutral-Grip Lat Pulldown", prescription: "3 x 8-12" },
+        { name: "Cable/Machine Row", prescription: "3 x 10-12" },
+        { name: "Hip Abduction Machine", prescription: "3 x 15-20" },
+        { name: "Tibialis Raise", prescription: "3 x 15-20" },
+        { name: "Calf Raise", prescription: "3 x 12-20" },
+        { name: "Side Plank", prescription: "3 x 30-45 sec" }
+      ]
+    };
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      workouts: loadWorkouts(),
+      editingId: null,
+      view: "today"
+    };
+
+    const els = {
+      date: $("dateInput"),
+      day: $("dayInput"),
+      exercise: $("exerciseInput"),
+      prescription: $("prescriptionText"),
+      weight: $("weightInput"),
+      reps: $("repsInput"),
+      rpe: $("rpeInput"),
+      notes: $("notesInput"),
+      quickStats: $("quickStats"),
+      todayList: $("todayList"),
+      historyList: $("historyList"),
+      todayView: $("todayView"),
+      historyView: $("historyView"),
+      todayTab: $("todayTab"),
+      historyTab: $("historyTab"),
+      addSet: $("addSetBtn"),
+      newExercise: $("newExerciseBtn"),
+      clearForm: $("clearFormBtn"),
+      exportBtn: $("exportBtn"),
+      dialog: $("exerciseDialog"),
+      dialogTitle: $("dialogTitle"),
+      dialogSub: $("dialogSub"),
+      chart: $("exerciseChart"),
+      exerciseStats: $("exerciseStats"),
+      exerciseHistory: $("exerciseHistory"),
+      closeDialog: $("closeDialogBtn")
+    };
+
+    els.date.value = todayISO();
+    renderExerciseOptions();
+
+    els.addSet.addEventListener("click", saveSet);
+    els.newExercise.addEventListener("click", () => {
+      els.exercise.selectedIndex = 0;
+      els.exercise.focus();
+      renderQuickStats();
+    });
+    els.clearForm.addEventListener("click", clearForm);
+    els.exportBtn.addEventListener("click", exportCSV);
+    els.day.addEventListener("change", () => {
+      renderExerciseOptions();
+      renderQuickStats();
+    });
+    els.exercise.addEventListener("change", renderQuickStats);
+    els.weight.addEventListener("input", renderQuickStats);
+    els.reps.addEventListener("input", renderQuickStats);
+    els.todayTab.addEventListener("click", () => setView("today"));
+    els.historyTab.addEventListener("click", () => setView("history"));
+    els.closeDialog.addEventListener("click", () => els.dialog.close());
+
+    render();
+
+    function loadWorkouts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function persist() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state.workouts));
+    }
+
+    function todayISO() {
+      const date = new Date();
+      date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+      return date.toISOString().slice(0, 10);
+    }
+
+    function uid() {
+      return crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+    }
+
+    function cleanName(name) {
+      return name.trim().replace(/\s+/g, " ");
+    }
+
+    function saveSet() {
+      const date = els.date.value || todayISO();
+      const day = els.day.value;
+      const exercise = cleanName(els.exercise.value);
+      const weight = parseFloat(els.weight.value);
+      const reps = parseInt(els.reps.value, 10);
+      const rpe = els.rpe.value === "" ? "" : parseFloat(els.rpe.value);
+      const notes = els.notes.value.trim();
+
+      if (!exercise || Number.isNaN(weight) || Number.isNaN(reps)) {
+        alert("Add exercise, weight, and reps.");
+        return;
+      }
+
+      const set = {
+        id: state.editingId || uid(),
+        date,
+        day,
+        exercise,
+        weight,
+        reps,
+        rpe: Number.isNaN(rpe) ? "" : rpe,
+        notes,
+        createdAt: state.editingId ? findSet(state.editingId)?.createdAt || Date.now() : Date.now(),
+        updatedAt: Date.now()
+      };
+
+      if (state.editingId) {
+        state.workouts = state.workouts.map((item) => item.id === state.editingId ? set : item);
+        state.editingId = null;
+        els.addSet.textContent = "Add Set";
+      } else {
+        state.workouts.push(set);
+      }
+
+      persist();
+      els.weight.value = "";
+      els.reps.value = "";
+      els.rpe.value = "";
+      els.notes.value = "";
+      els.weight.focus();
+      render();
+    }
+
+    function clearForm() {
+      state.editingId = null;
+      els.addSet.textContent = "Add Set";
+      els.date.value = todayISO();
+      els.day.value = "Strength Day 1";
+      renderExerciseOptions();
+      els.exercise.selectedIndex = 0;
+      els.weight.value = "";
+      els.reps.value = "";
+      els.rpe.value = "";
+      els.notes.value = "";
+      renderQuickStats();
+    }
+
+    function editSet(id) {
+      const set = findSet(id);
+      if (!set) return;
+      state.editingId = id;
+      els.date.value = set.date;
+      els.day.value = set.day || dayForExercise(set.exercise) || "Strength Day 1";
+      renderExerciseOptions(set.exercise);
+      els.weight.value = set.weight;
+      els.reps.value = set.reps;
+      els.rpe.value = set.rpe;
+      els.notes.value = set.notes || "";
+      els.addSet.textContent = "Save Set";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderQuickStats();
+    }
+
+    function deleteSet(id) {
+      if (!confirm("Delete this set?")) return;
+      state.workouts = state.workouts.filter((item) => item.id !== id);
+      if (state.editingId === id) clearForm();
+      persist();
+      render();
+    }
+
+    function findSet(id) {
+      return state.workouts.find((item) => item.id === id);
+    }
+
+    function setView(view) {
+      state.view = view;
+      els.todayView.classList.toggle("hidden", view !== "today");
+      els.historyView.classList.toggle("hidden", view !== "history");
+      els.todayTab.setAttribute("aria-selected", String(view === "today"));
+      els.historyTab.setAttribute("aria-selected", String(view === "history"));
+    }
+
+    function render() {
+      renderQuickStats();
+      renderToday();
+      renderHistory();
+    }
+
+    function renderExerciseOptions(preferredExercise) {
+      const dayExercises = PROGRAM[els.day.value] || PROGRAM["Strength Day 1"];
+      const current = preferredExercise || els.exercise.value || dayExercises[0].name;
+      els.exercise.innerHTML = dayExercises.map((item) => (
+        `<option value="${escapeHTML(item.name)}">${escapeHTML(item.name)} - ${escapeHTML(item.prescription)}</option>`
+      )).join("");
+      if (dayExercises.some((item) => item.name === current)) {
+        els.exercise.value = current;
+      } else {
+        els.exercise.selectedIndex = 0;
+      }
+      renderPrescription();
+    }
+
+    function renderPrescription() {
+      const item = programItem(els.exercise.value);
+      els.prescription.textContent = item ? item.prescription : "-";
+    }
+
+    function renderQuickStats() {
+      renderPrescription();
+      const exercise = cleanName(els.exercise.value);
+      const enteredWeight = parseFloat(els.weight.value);
+      const enteredReps = parseInt(els.reps.value, 10);
+      const records = exerciseRecords(exercise);
+      const previous = state.editingId
+        ? previousRecordForSet(findSet(state.editingId))
+        : lastRecordBefore(exercise, els.date.value || todayISO(), state.editingId);
+      const best = records.length ? Math.max(...records.map((set) => set.weight)) : null;
+      const e1rm = !Number.isNaN(enteredWeight) && !Number.isNaN(enteredReps)
+        ? estimateOneRepMax(enteredWeight, enteredReps)
+        : null;
+
+      els.quickStats.innerHTML = [
+        metric("Best", best === null ? "-" : formatNumber(best)),
+        metric("Est 1RM", e1rm === null ? "-" : formatNumber(e1rm)),
+        metric("Vs last", trendText(enteredWeight, previous))
+      ].join("");
+    }
+
+    function renderToday() {
+      const items = state.workouts.filter((set) => set.date === els.date.value);
+      els.todayList.innerHTML = renderExerciseGroups(items, true);
+    }
+
+    function renderHistory() {
+      if (!state.workouts.length) {
+        els.historyList.innerHTML = `<div class="empty">No workouts yet.</div>`;
+        return;
+      }
+
+      const byDate = groupBy(state.workouts, "date");
+      const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+      els.historyList.innerHTML = dates.map((date) => `
+        <article class="history-date">
+          <div class="date-title">
+            <strong>${formatDate(date)}</strong>
+            <span class="muted">${byDate[date].length} set${byDate[date].length === 1 ? "" : "s"}</span>
+          </div>
+          <div class="stack">${renderExerciseGroups(byDate[date], false)}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderExerciseGroups(items, showEmpty) {
+      if (!items.length) {
+        return showEmpty ? `<div class="empty">Log your first set for this date.</div>` : "";
+      }
+
+      const byExercise = groupBy(items, "exercise");
+      return Object.keys(byExercise).sort((a, b) => a.localeCompare(b)).map((exercise) => {
+        const sets = byExercise[exercise].sort((a, b) => a.createdAt - b.createdAt);
+        const best = Math.max(...exerciseRecords(exercise).map((set) => set.weight));
+        const target = programItem(exercise)?.prescription;
+        return `
+          <article class="exercise-card">
+            <div class="exercise-head">
+              <button class="exercise-name" onclick="openExercise('${jsString(exercise)}')">${escapeHTML(exercise)}</button>
+              <span class="pill">Best ${formatNumber(best)}</span>
+            </div>
+            ${target ? `<div class="muted">Target ${escapeHTML(target)}</div>` : ""}
+            <div class="set-list">
+              ${sets.map(renderSet).join("")}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSet(set) {
+      const previous = previousRecordForSet(set);
+      const trend = trendClass(set.weight, previous);
+      const e1rm = estimateOneRepMax(set.weight, set.reps);
+      const note = set.notes ? `<div class="muted">${escapeHTML(set.notes)}</div>` : "";
+      return `
+        <div class="set-item">
+          <div class="set-main">
+            <strong>${formatNumber(set.weight)} x ${set.reps}</strong>
+            <span class="muted">RPE ${set.rpe === "" ? "-" : formatNumber(set.rpe)} - e1RM ${formatNumber(e1rm)}</span>
+            ${note}
+          </div>
+          <div class="row">
+            <span class="pill ${trend}">${trendText(set.weight, previous)}</span>
+            <button class="icon ghost" aria-label="Edit set" onclick="editSet('${set.id}')">Edit</button>
+            <button class="icon danger" aria-label="Delete set" onclick="deleteSet('${set.id}')">x</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openExercise(exercise) {
+      const records = exerciseRecords(exercise);
+      if (!records.length) return;
+      const bestWeight = Math.max(...records.map((set) => set.weight));
+      const bestE1rm = Math.max(...records.map((set) => estimateOneRepMax(set.weight, set.reps)));
+      const latest = records[records.length - 1];
+
+      els.dialogTitle.textContent = exercise;
+      els.dialogSub.textContent = `${records.length} set${records.length === 1 ? "" : "s"} logged`;
+      els.exerciseStats.innerHTML = [
+        metric("Best", formatNumber(bestWeight)),
+        metric("Best e1RM", formatNumber(bestE1rm)),
+        metric("Latest", `${formatNumber(latest.weight)} x ${latest.reps}`)
+      ].join("");
+
+      els.exerciseHistory.innerHTML = records.slice(-12).reverse().map((set) => `
+        <div class="mini-row">
+          <span>${formatDate(set.date)}</span>
+          <strong>${formatNumber(set.weight)} x ${set.reps} <span class="muted">RPE ${set.rpe === "" ? "-" : formatNumber(set.rpe)}</span></strong>
+        </div>
+      `).join("");
+
+      drawChart(records);
+      els.dialog.showModal();
+    }
+
+    function drawChart(records) {
+      const canvas = els.chart;
+      const ctx = canvas.getContext("2d");
+      const width = canvas.width;
+      const height = canvas.height;
+      const pad = 24;
+      const points = records.map((set, index) => ({ x: index, y: set.weight }));
+      const min = Math.min(...points.map((point) => point.y));
+      const max = Math.max(...points.map((point) => point.y));
+      const range = max - min || 1;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#0f131a";
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = "#2a3140";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad, pad);
+      ctx.lineTo(pad, height - pad);
+      ctx.lineTo(width - pad, height - pad);
+      ctx.stroke();
+
+      if (points.length === 1) {
+        const x = width / 2;
+        const y = height / 2;
+        drawDot(ctx, x, y);
+        drawChartLabel(ctx, `${formatNumber(points[0].y)}`, x, y - 14);
+        return;
+      }
+
+      const toX = (index) => pad + (index / (points.length - 1)) * (width - pad * 2);
+      const toY = (value) => height - pad - ((value - min) / range) * (height - pad * 2);
+
+      ctx.strokeStyle = "#35d29a";
+      ctx.lineWidth = 4;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      points.forEach((point, index) => {
+        const x = toX(index);
+        const y = toY(point.y);
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      points.forEach((point, index) => drawDot(ctx, toX(index), toY(point.y)));
+      drawChartLabel(ctx, `${formatNumber(max)}`, pad + 8, toY(max) - 7);
+      drawChartLabel(ctx, `${formatNumber(min)}`, pad + 8, toY(min) + 16);
+    }
+
+    function drawDot(ctx, x, y) {
+      ctx.fillStyle = "#6bb7ff";
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawChartLabel(ctx, text, x, y) {
+      ctx.fillStyle = "#c9d2de";
+      ctx.font = "22px system-ui, sans-serif";
+      ctx.fillText(text, Math.max(8, Math.min(x, 560)), Math.max(26, Math.min(y, 206)));
+    }
+
+    function exerciseRecords(exercise) {
+      if (!exercise) return [];
+      return state.workouts
+        .filter((set) => set.exercise.toLowerCase() === exercise.toLowerCase())
+        .sort(compareSets);
+    }
+
+    function programItem(exercise) {
+      return Object.values(PROGRAM)
+        .flat()
+        .find((item) => item.name.toLowerCase() === String(exercise).toLowerCase());
+    }
+
+    function dayForExercise(exercise) {
+      return Object.keys(PROGRAM).find((day) => (
+        PROGRAM[day].some((item) => item.name.toLowerCase() === String(exercise).toLowerCase())
+      ));
+    }
+
+    function compareSets(a, b) {
+      const dateOrder = a.date.localeCompare(b.date);
+      return dateOrder || a.createdAt - b.createdAt;
+    }
+
+    function previousRecordForSet(target) {
+      if (!target) return null;
+      const records = exerciseRecords(target.exercise).filter((set) => {
+        if (set.id === target.id) return false;
+        if (set.date < target.date) return true;
+        return set.date === target.date && set.createdAt < target.createdAt;
+      });
+      return records[records.length - 1] || null;
+    }
+
+    function lastRecordBefore(exercise, date, excludeId) {
+      const records = exerciseRecords(exercise)
+        .filter((set) => set.id !== excludeId && set.date <= date)
+        .sort(compareSets);
+      return records[records.length - 1] || null;
+    }
+
+    function trendText(weight, previous) {
+      if (Number.isNaN(weight) || !previous) return "New";
+      if (weight > previous.weight) return "Heavier";
+      if (weight < previous.weight) return "Lighter";
+      return "Same";
+    }
+
+    function trendClass(weight, previous) {
+      const text = trendText(weight, previous);
+      if (text === "Heavier") return "trend-up";
+      if (text === "Lighter") return "trend-down";
+      if (text === "Same") return "trend-same";
+      return "";
+    }
+
+    function estimateOneRepMax(weight, reps) {
+      return weight * (1 + reps / 30);
+    }
+
+    function groupBy(items, key) {
+      return items.reduce((groups, item) => {
+        const group = item[key];
+        groups[group] = groups[group] || [];
+        groups[group].push(item);
+        return groups;
+      }, {});
+    }
+
+    function metric(label, value) {
+      return `<div class="metric"><span class="muted">${label}</span><strong>${escapeHTML(String(value))}</strong></div>`;
+    }
+
+    function formatNumber(value) {
+      return Number(value).toLocaleString(undefined, { maximumFractionDigits: 1 });
+    }
+
+    function formatDate(value) {
+      const date = new Date(`${value}T12:00:00`);
+      return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function exportCSV() {
+      const rows = [["date", "day", "exercise", "weight", "reps", "rpe", "notes", "estimated_1rm"]];
+      state.workouts
+        .slice()
+        .sort((a, b) => (a.date + a.exercise).localeCompare(b.date + b.exercise))
+        .forEach((set) => rows.push([
+          set.date,
+          set.day || dayForExercise(set.exercise) || "",
+          set.exercise,
+          set.weight,
+          set.reps,
+          set.rpe,
+          set.notes || "",
+          estimateOneRepMax(set.weight, set.reps).toFixed(1)
+        ]));
+
+      const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `setlog-${todayISO()}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(value) {
+      const text = String(value);
+      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function jsString(value) {
+      return String(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    window.openExercise = openExercise;
+    window.editSet = editSet;
+    window.deleteSet = deleteSet;
+  </script>
+</body>
+</html>
